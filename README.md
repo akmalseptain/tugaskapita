@@ -24,12 +24,23 @@ File: [`hardware/kicad/SmartParking_ESP32_OTA.kicad_pro`](hardware/kicad/SmartPa
 
 ![Skematik KiCad](docs/images/kicad_schematic.png)
 
-### 2. Simulasi Live di Wokwi (`wokwi.com`)
+### 2. Simulasi Proteus 8 Professional
+File:
+* Skematik lengkap ESP32 (referensi GitHub [Muhaiminul-Hasan/RFID-based-Smart-Parking-System-using-ESP32](https://github.com/Muhaiminul-Hasan/RFID-based-Smart-Parking-System-using-ESP32)): [`hardware/proteus/SPS_circuit_diagram.pdsprj`](hardware/proteus/SPS_circuit_diagram.pdsprj)
+* Simulasi live LCD I2C 16×2 (`JHD-2X16-I2C`): [`hardware/proteus/SmartParking_Proteus_LCD.pdsprj`](hardware/proteus/SmartParking_Proteus_LCD.pdsprj)
+* Simulasi live Servo PWM & LED (`MOTOR-PWMSERVO`): [`hardware/proteus/SmartParking_Proteus_Servo.pdsprj`](hardware/proteus/SmartParking_Proteus_Servo.pdsprj)
+
+![Simulasi Live Proteus 8](docs/images/proteus_live_simulation.png)
+
+> **Catatan Teknis ESP32 vs ATmega328P di Proteus 8:**
+> Proteus 8 Professional (`8.13`) belum memiliki model simulator CPU VSM untuk mikrokontroler **ESP32 (Xtensa LX6)**, sehingga simbol `ESP32 WROOM` pada skematik asli hanya berfungsi sebagai simbol skematik/PCB. Agar periferal (`JHD-2X16-I2C`, `MOTOR-PWMSERVO`, dan LED indikator) dapat disimulasikan secara nyata (*live*) di Proteus, digunakan mikrokontroler **ATmega328P (`AVR2.DLL`, 16 MHz)** sebagai *proxy* penggerak yang menjalankan alur logika RFID (`Nowrin` / `Aliya` / `Sanam`), manajemen slot parkir, LCD I2C, dan kontrol PWM palang gerbang. Untuk eksekusi firmware **ESP32 asli**, gunakan simulasi Wokwi di bawah ini.
+
+### 3. Simulasi Live ESP32 Asli di Wokwi (`wokwi.com`)
 File: [`simulation/wokwi/`](simulation/wokwi/) (`diagram.json`, `sketch.ino`, `libraries.txt`)
 
 ![Simulasi Wokwi Berjalan](docs/images/wokwi_simulation_running.png)
 
-### 3. Pinout ESP32
+### 4. Pinout ESP32
 
 | Subsistem | Komponen | Pin GPIO ESP32 |
 | :--- | :--- | :--- |
@@ -47,14 +58,37 @@ File: [`simulation/wokwi/`](simulation/wokwi/) (`diagram.json`, `sketch.ino`, `l
 | :---: | :---: |
 | ![Wiring](docs/images/hardware_wiring.jpg) | ![Final](docs/images/hardware_final_1.jpg) |
 
-* **Video Simulasi Asli Wokwi:** [`docs/video/SmartParking_Wokwi_Real_Simulation.mp4`](docs/video/SmartParking_Wokwi_Real_Simulation.mp4)
+* **Video Simulasi Live Proteus 8 (LCD I2C + Servo + Skematik):** [`docs/video/SmartParking_Proteus_Real_Simulation.mp4`](docs/video/SmartParking_Proteus_Real_Simulation.mp4)
+* **Video Simulasi Asli Wokwi (ESP32):** [`docs/video/SmartParking_Wokwi_Real_Simulation.mp4`](docs/video/SmartParking_Wokwi_Real_Simulation.mp4)
 * **Video Demo OTA:** [`docs/video/SmartParking_OTA_Live_Simulation_Demo.mp4`](docs/video/SmartParking_OTA_Live_Simulation_Demo.mp4)
 * **Presentasi Interaktif (Siap Import Canva):** [`presentation/SmartParking_IoT_OTA_Canva_Interactive.pptx`](presentation/SmartParking_IoT_OTA_Canva_Interactive.pptx)
 * **Presentasi Web:** [`presentation/index.html`](presentation/index.html)
 
 ---
 
-## Cara Update Firmware OTA
-1. Unggah [`firmware/SmartParking_OTA.ino`](firmware/SmartParking_OTA.ino) awal (`v1.0`) via USB.
-2. Di Arduino IDE, pilih **Sketch → Export Compiled Binary** (`.bin`).
-3. Buka `http://<IP-ESP32>/update`, unggah file `.bin` baru, dan ESP32 akan *reboot* otomatis ke versi terbaru.
+## Langkah-Langkah Menjalankan Proyek
+
+### A. Simulasi di Proteus 8 Professional
+1. Buka **Proteus 8 Professional**.
+2. Untuk melihat skematik lengkap ESP32 + RFID RC522 + 3× HC-SR04 + IR + Servo + LCD I2C, buka [`hardware/proteus/SPS_circuit_diagram.pdsprj`](hardware/proteus/SPS_circuit_diagram.pdsprj) lalu tekan **F12** / klik **Play**.
+3. Untuk menjalankan simulasi live tampilan 16×2 I2C LCD (`Slots Free: 3/3` → `IR Entry: Car In` → `Welcome Nowrin! / Access Granted!` → `Gate Open: +90` → `Access Denied!` → `Exit: Nowrin`), buka [`hardware/proteus/SmartParking_Proteus_LCD.pdsprj`](hardware/proteus/SmartParking_Proteus_LCD.pdsprj) dan tekan **Play**.
+4. Untuk menjalankan simulasi live pergerakan palang gerbang Servo PWM (`-90° ↔ +90° ↔ 0°`) beserta sinyal *Logic Analyzer* dan LED indikator, buka [`hardware/proteus/SmartParking_Proteus_Servo.pdsprj`](hardware/proteus/SmartParking_Proteus_Servo.pdsprj) dan tekan **Play**.
+
+### B. Simulasi ESP32 Asli di Wokwi
+1. Masuk ke folder [`simulation/wokwi/`](simulation/wokwi/) (`diagram.json`, `sketch.ino`, `libraries.txt`).
+2. Buka [wokwi.com](https://wokwi.com) atau gunakan ekstensi **Wokwi Simulator** di VS Code pada `wokwi.toml`.
+3. Jalankan simulasi untuk menguji kode ESP32 secara penuh beserta WiFi/OTA.
+
+### C. Upload & Update Firmware OTA pada Hardware ESP32 Asli
+1. Buka [`firmware/SmartParking_OTA.ino`](firmware/SmartParking_OTA.ino) di Arduino IDE, sesuaikan kredensial WiFi (`ssid`, `password`), lalu unggah versi awal (`v1.0`) ke **ESP32 DevKit V1** melalui kabel USB.
+2. Catat alamat IP ESP32 yang tampil di Serial Monitor (`115200 baud`).
+3. Saat ingin memperbarui firmware tanpa kabel USB, ubah kode lalu pilih **Sketch → Export Compiled Binary** untuk menghasilkan file `.bin`.
+4. Buka `http://<IP-ESP32>/update` di browser, unggah file `.bin` baru, dan ESP32 akan *reboot* otomatis ke versi terbaru.
+
+### D. Push Perubahan ke GitHub
+```bash
+git status
+git add .
+git commit -m "Update simulasi live Proteus 8, video dokumentasi MP4, dan panduan README"
+git push -u origin main
+```

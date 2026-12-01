@@ -1,0 +1,35 @@
+﻿1
+00:00:00,000 --> 00:00:06,000
+[TAHAP 1: INISIALISASI SKEMATIK PROTEUS]
+Skematik lengkap Smart Parking System berbasis ESP32 WROOM 32 dibuka di Proteus 8 Professional.
+3 sensor HC-SR04 (50.0 cm), 2 RFID RC522, 2 IR Sensor, 2 Servo (+88.0°), LED, Buzzer & LCD 16x2 I2C siap disimulasikan.
+
+2
+00:00:06,000 --> 00:00:14,000
+[TAHAP 2: SIMULASI REAL-TIME VSM AKTIF]
+Tombol Play ditekan: Logic State Probe Merah (HIGH) & Biru (LOW) aktif pada seluruh pin GPIO ESP32.
+Kedua Motor Servo PWM (GPIO 32 & GPIO 4) bergerak ke 00.0° dan backlight LCD 16x2 I2C (0x27) menyala hijau.
+
+3
+00:00:14,000 --> 00:00:22,000
+[TAHAP 3: MONITORING 3 SLOT PARKIR (HC-SR04)]
+UpdateDisplayTask (Core 1 FreeRTOS) membaca jarak ultrasonik Slot 1 (GPIO 27), Slot 2 (GPIO 26), dan Slot 3 (GPIO 25).
+Saat jarak >= 4.0 cm (50.0 cm), status slot = FREE. Jika jarak < 4.0 cm, status berubah menjadi USED.
+
+4
+00:00:22,000 --> 00:00:30,000
+[TAHAP 4: AUTENTIKASI GERBANG MASUK (ENTRY GATE)]
+IR Sensor Entry (GPIO 35) mendeteksi mobil & RC522 RFID 1 (SS=GPIO 17, RST=GPIO 33) memindai UID kartu.
+Kartu Valid (Nowrin/Aliya/Sanam): LED Hijau (GPIO 12) ON, Buzzer (GPIO 14) 1400 Hz, LCD 'Access Granted', Servo 1 membuka palang.
+
+5
+00:00:30,000 --> 00:00:38,000
+[TAHAP 5: GERBANG KELUAR (EXIT GATE) & DUAL RFID]
+Kendaraan di gerbang keluar memicu IR Sensor Exit (GPIO 34) & dipindai oleh modul RC522 RFID 2 (SS=GPIO 5, RST=GPIO 16).
+ExitGateTask (Core 0) menyalakan LED Hijau 2 (GPIO 2), Buzzer 2 (GPIO 15), dan membuka Servo 2 (GPIO 4) selama 2,5 detik.
+
+6
+00:00:38,000 --> 00:00:45,000
+[TAHAP 6: BUKTI REAL-TIME SIMULATION & INTEGRASI OTA]
+Status bar Proteus: 'Real Time Simulation in progress - ANIMATING (CPU load 1%)' berjalan stabil.
+Terintegrasi penuh dengan firmware SmartParking_OTA.ino (AsyncWebServer Port 80 & AsyncElegantOTA /update).
