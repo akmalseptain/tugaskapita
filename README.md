@@ -27,7 +27,8 @@ File: [`hardware/kicad/SmartParking_ESP32_OTA.kicad_pro`](hardware/kicad/SmartPa
 ### 2. Simulasi Proteus 8 Professional
 File:
 * Skematik lengkap ESP32 (referensi GitHub [Muhaiminul-Hasan/RFID-based-Smart-Parking-System-using-ESP32](https://github.com/Muhaiminul-Hasan/RFID-based-Smart-Parking-System-using-ESP32)): [`hardware/proteus/SPS_circuit_diagram.pdsprj`](hardware/proteus/SPS_circuit_diagram.pdsprj)
-* Simulasi live **gabungan LCD I2C 16×2 (`JHD-2X16-I2C`) + Servo PWM (`MOTOR-PWMSERVO`) + LED Indikator** dalam satu skematik: [`hardware/proteus/SmartParking_Proteus_Combined.pdsprj`](hardware/proteus/SmartParking_Proteus_Combined.pdsprj)
+* Simulasi live **gabungan LCD I2C 16×2 (`JHD-2X16-I2C`) + Servo PWM (`MOTOR-PWMSERVO`) + LED Indikator** dalam satu skematik: [`hardware/proteus/SmartParking_Proteus_Combined.pdsprj`](hardware/proteus/SmartParking_Proteus_Combined.pdsprj) (kode sumber: [`hardware/proteus/SmartParking_Combined.c`](hardware/proteus/SmartParking_Combined.c))
+* **Dokumentasi Lengkap Simulasi Gabungan (Pemetaan Pin, 6 Tahap Alur, & Kompilasi Ulang):** [`docs/DOKUMENTASI_PROTEUS_COMBINED.md`](docs/DOKUMENTASI_PROTEUS_COMBINED.md)
 
 ![Simulasi Live Gabungan Proteus 8 (LCD I2C + Servo + LED)](docs/images/proteus_live_simulation.png)
 
