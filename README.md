@@ -27,10 +27,9 @@ File: [`hardware/kicad/SmartParking_ESP32_OTA.kicad_pro`](hardware/kicad/SmartPa
 ### 2. Simulasi Proteus 8 Professional
 File:
 * Skematik lengkap ESP32 (referensi GitHub [Muhaiminul-Hasan/RFID-based-Smart-Parking-System-using-ESP32](https://github.com/Muhaiminul-Hasan/RFID-based-Smart-Parking-System-using-ESP32)): [`hardware/proteus/SPS_circuit_diagram.pdsprj`](hardware/proteus/SPS_circuit_diagram.pdsprj)
-* Simulasi live LCD I2C 16×2 (`JHD-2X16-I2C`): [`hardware/proteus/SmartParking_Proteus_LCD.pdsprj`](hardware/proteus/SmartParking_Proteus_LCD.pdsprj)
-* Simulasi live Servo PWM & LED (`MOTOR-PWMSERVO`): [`hardware/proteus/SmartParking_Proteus_Servo.pdsprj`](hardware/proteus/SmartParking_Proteus_Servo.pdsprj)
+* Simulasi live **gabungan LCD I2C 16×2 (`JHD-2X16-I2C`) + Servo PWM (`MOTOR-PWMSERVO`) + LED Indikator** dalam satu skematik: [`hardware/proteus/SmartParking_Proteus_Combined.pdsprj`](hardware/proteus/SmartParking_Proteus_Combined.pdsprj)
 
-![Simulasi Live Proteus 8](docs/images/proteus_live_simulation.png)
+![Simulasi Live Gabungan Proteus 8 (LCD I2C + Servo + LED)](docs/images/proteus_live_simulation.png)
 
 > **Catatan Teknis ESP32 vs ATmega328P di Proteus 8:**
 > Proteus 8 Professional (`8.13`) belum memiliki model simulator CPU VSM untuk mikrokontroler **ESP32 (Xtensa LX6)**, sehingga simbol `ESP32 WROOM` pada skematik asli hanya berfungsi sebagai simbol skematik/PCB. Agar periferal (`JHD-2X16-I2C`, `MOTOR-PWMSERVO`, dan LED indikator) dapat disimulasikan secara nyata (*live*) di Proteus, digunakan mikrokontroler **ATmega328P (`AVR2.DLL`, 16 MHz)** sebagai *proxy* penggerak yang menjalankan alur logika RFID (`Nowrin` / `Aliya` / `Sanam`), manajemen slot parkir, LCD I2C, dan kontrol PWM palang gerbang. Untuk eksekusi firmware **ESP32 asli**, gunakan simulasi Wokwi di bawah ini.
@@ -71,8 +70,7 @@ File: [`simulation/wokwi/`](simulation/wokwi/) (`diagram.json`, `sketch.ino`, `l
 ### A. Simulasi di Proteus 8 Professional
 1. Buka **Proteus 8 Professional**.
 2. Untuk melihat skematik lengkap ESP32 + RFID RC522 + 3× HC-SR04 + IR + Servo + LCD I2C, buka [`hardware/proteus/SPS_circuit_diagram.pdsprj`](hardware/proteus/SPS_circuit_diagram.pdsprj) lalu tekan **F12** / klik **Play**.
-3. Untuk menjalankan simulasi live tampilan 16×2 I2C LCD (`Slots Free: 3/3` → `IR Entry: Car In` → `Welcome Nowrin! / Access Granted!` → `Gate Open: +90` → `Access Denied!` → `Exit: Nowrin`), buka [`hardware/proteus/SmartParking_Proteus_LCD.pdsprj`](hardware/proteus/SmartParking_Proteus_LCD.pdsprj) dan tekan **Play**.
-4. Untuk menjalankan simulasi live pergerakan palang gerbang Servo PWM (`-90° ↔ +90° ↔ 0°`) beserta sinyal *Logic Analyzer* dan LED indikator, buka [`hardware/proteus/SmartParking_Proteus_Servo.pdsprj`](hardware/proteus/SmartParking_Proteus_Servo.pdsprj) dan tekan **Play**.
+3. Untuk menjalankan simulasi live gabungan **LCD I2C (`JHD-2X16-I2C`) + Servo Gerbang (`MOTOR-PWMSERVO`, `-90° ↔ +90°`) + LED Indikator** sekaligus dalam satu rancangan (`Slots Free: 3/3` → `IR Entry: Car In` → `Welcome Nowrin! / Access Granted!` → `Gate Open: +90` → `RFID: Unknown / Access Denied!` → `Exit: Nowrin`), buka [`hardware/proteus/SmartParking_Proteus_Combined.pdsprj`](hardware/proteus/SmartParking_Proteus_Combined.pdsprj) lalu tekan **F12** / klik **Play**.
 
 ### B. Simulasi ESP32 Asli di Wokwi
 1. Masuk ke folder [`simulation/wokwi/`](simulation/wokwi/) (`diagram.json`, `sketch.ino`, `libraries.txt`).
