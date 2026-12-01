@@ -40,7 +40,7 @@ Firmware sumber [`hardware/proteus/SmartParking_Combined.c`](../hardware/proteus
 
 ## 4. Video Dokumentasi Hasil Rekaman Proteus
 Rekaman video langsung dari Proteus 8 Professional (`1280×720`, 24 fps, durasi `25.0 detik`, 600 frame) tersedia di:
-- [`docs/video/SmartParking_Proteus_Real_Simulation.mp4`](video/SmartParking_Proteus_Real_Simulation.mp4)
+- [`video_proteus_combined/SmartParking_Proteus_Combined_Simulation.mp4`](../video_proteus_combined/SmartParking_Proteus_Combined_Simulation.mp4)
 
 Isi video:
 1. **00:00 – 00:04:** Tampilan skematik lengkap ESP32 dari GitHub ([`SPS_circuit_diagram.pdsprj`](../hardware/proteus/SPS_circuit_diagram.pdsprj)) aktif di Proteus 8 (`3× HC-SR04 = 50.0 cm`).

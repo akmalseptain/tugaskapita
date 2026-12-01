@@ -58,7 +58,7 @@ File: [`simulation/wokwi/`](simulation/wokwi/) (`diagram.json`, `sketch.ino`, `l
 | :---: | :---: |
 | ![Wiring](docs/images/hardware_wiring.jpg) | ![Final](docs/images/hardware_final_1.jpg) |
 
-* **Video Simulasi Live Proteus 8 (LCD I2C + Servo + Skematik):** [`docs/video/SmartParking_Proteus_Real_Simulation.mp4`](docs/video/SmartParking_Proteus_Real_Simulation.mp4)
+* **Video Simulasi Live Proteus 8 (LCD I2C + Servo + Skematik):** [`video_proteus_combined/SmartParking_Proteus_Combined_Simulation.mp4`](video_proteus_combined/SmartParking_Proteus_Combined_Simulation.mp4)
 * **Video Simulasi Asli Wokwi (ESP32):** [`docs/video/SmartParking_Wokwi_Real_Simulation.mp4`](docs/video/SmartParking_Wokwi_Real_Simulation.mp4)
 * **Video Demo OTA:** [`docs/video/SmartParking_OTA_Live_Simulation_Demo.mp4`](docs/video/SmartParking_OTA_Live_Simulation_Demo.mp4)
 * **Presentasi Interaktif (Siap Import Canva):** [`presentation/SmartParking_IoT_OTA_Canva_Interactive.pptx`](presentation/SmartParking_IoT_OTA_Canva_Interactive.pptx)
