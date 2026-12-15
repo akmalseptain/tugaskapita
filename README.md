@@ -35,10 +35,18 @@ File:
 > **Catatan Teknis ESP32 vs ATmega328P di Proteus 8:**
 > Proteus 8 Professional (`8.13`) belum memiliki model simulator CPU VSM untuk mikrokontroler **ESP32 (Xtensa LX6)**, sehingga simbol `ESP32 WROOM` pada skematik asli hanya berfungsi sebagai simbol skematik/PCB. Agar periferal (`JHD-2X16-I2C`, `MOTOR-PWMSERVO`, dan LED indikator) dapat disimulasikan secara nyata (*live*) di Proteus, digunakan mikrokontroler **ATmega328P (`AVR2.DLL`, 16 MHz)** sebagai *proxy* penggerak yang menjalankan alur logika RFID (`Nowrin` / `Aliya` / `Sanam`), manajemen slot parkir, LCD I2C, dan kontrol PWM palang gerbang. Untuk eksekusi firmware **ESP32 asli**, gunakan simulasi Wokwi di bawah ini.
 
-### 3. Simulasi Live ESP32 Asli di Wokwi (`wokwi.com`)
+### 3. Simulasi Live ESP32 Asli + GitHub OTA di Wokwi (`wokwi.com`)
 File: [`simulation/wokwi/`](simulation/wokwi/) (`diagram.json`, `sketch.ino`, `libraries.txt`)
+* Mendukung **cek manifest OTA langsung dari GitHub (`ota/version.json`)** melalui Wi-Fi `Wokwi-GUEST`, tombol **Check GitHub OTA (GPIO 16)**, serta perintah Serial Monitor `SET_REPO owner/repo` dan `CHECK_OTA`.
 
 ![Simulasi Wokwi Berjalan](docs/images/wokwi_simulation_running.png)
+
+### 3b. Simulasi Pull-Based OTA via GitHub (GitHub Actions + Releases + Web Simulator)
+* **Manifest Versi OTA:** [`ota/version.json`](ota/version.json)
+* **Firmware ESP32 GitHub OTA (`WiFiClientSecure` + `HTTPUpdate`):** [`firmware/SmartParking_GitHub_OTA.ino`](firmware/SmartParking_GitHub_OTA.ino)
+* **Workflow CI/CD Auto-Build `.bin` & Release:** [`.github/workflows/ota-firmware-release.yml`](.github/workflows/ota-firmware-release.yml)
+* **Live Web Simulator GitHub OTA:** [`simulation/live_simulator/index.html`](simulation/live_simulator/index.html)
+* **Panduan Lengkap Simulasi OTA via GitHub:** [`docs/DOKUMENTASI_OTA_GITHUB.md`](docs/DOKUMENTASI_OTA_GITHUB.md)
 
 ### 4. Pinout ESP32
 

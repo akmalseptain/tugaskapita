@@ -17,7 +17,8 @@
     { "type": "wokwi-pushbutton", "id": "btn_slot3", "top": 230, "left": 60, "attrs": { "color": "blue", "label": "Slot 3" } },
     { "type": "wokwi-pushbutton", "id": "btn_exit", "top": -110, "left": 240, "attrs": { "color": "yellow", "label": "Exit Gate" } },
     { "type": "wokwi-resistor", "id": "r_pu35", "top": -40, "left": -120, "attrs": { "value": "10000" } },
-    { "type": "wokwi-resistor", "id": "r_pu34", "top": -110, "left": 140, "attrs": { "value": "10000" } }
+    { "type": "wokwi-resistor", "id": "r_pu34", "top": -110, "left": 140, "attrs": { "value": "10000" } },
+    { "type": "wokwi-pushbutton", "id": "btn_ota", "top": 150, "left": 240, "attrs": { "color": "blue", "label": "Check GitHub OTA" } }
   ],
   "connections": [
     [ "lcd1:GND", "esp:GND.1", "black", [ "v0" ] ],
@@ -58,7 +59,9 @@
     [ "r_pu35:1", "esp:3V3", "red", [ "v0" ] ],
     [ "r_pu35:2", "esp:35", "red", [ "v0" ] ],
     [ "r_pu34:1", "esp:3V3", "red", [ "v0" ] ],
-    [ "r_pu34:2", "esp:34", "yellow", [ "v0" ] ]
+    [ "r_pu34:2", "esp:34", "yellow", [ "v0" ] ],
+    [ "btn_ota:1.l", "esp:16", "cyan", [ "h0" ] ],
+    [ "btn_ota:2.l", "esp:GND.2", "black", [ "h0" ] ]
   ],
   "dependencies": {}
 }

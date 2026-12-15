@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live Circuit & OTA Simulator — Smart Parking ESP32</title>
+  <title>Live Circuit & GitHub OTA Simulator — Smart Parking ESP32</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #f0f9ff; color: #0f172a; padding: 20px; }
-    .container { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 20px; }
+    .container { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; }
     .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 20px; padding: 20px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); }
-    .header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #0ea5e9, #14b8a6); color: #fff; border: none; }
+    .header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: linear-gradient(135deg, #0ea5e9, #14b8a6); color: #fff; border: none; }
     .badge { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(255,255,255,0.22); }
     .board-grid { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 16px; align-items: center; margin-top: 14px; }
     .esp-box { background: #1e293b; color: #f8fafc; border-radius: 16px; padding: 18px; text-align: center; border: 3px solid #38bdf8; }
@@ -25,36 +25,52 @@
     .btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
     button { border: none; border-radius: 12px; padding: 11px 12px; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform 0.1s, opacity 0.2s; }
     button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-green { background: #10b981; color: #fff; }
     .btn-red { background: #ef4444; color: #fff; }
     .btn-amber { background: #f59e0b; color: #fff; }
     .btn-slot { background: #e0f2fe; color: #0369a1; border: 2px solid #38bdf8; }
     .btn-slot.full { background: #fee2e2; color: #b91c1c; border-color: #ef4444; }
-    .btn-ota { background: linear-gradient(135deg, #0284c7, #0d9488); color: #fff; width: 100%; padding: 12px; font-size: 14px; }
-    .serial { background: #0f172a; color: #38bdf8; font-family: 'Courier New', monospace; font-size: 13px; padding: 14px; border-radius: 12px; height: 220px; overflow-y: auto; line-height: 1.5; }
+    .btn-ota { background: linear-gradient(135deg, #0284c7, #0d9488); color: #fff; padding: 11px 14px; font-size: 13px; }
+    .btn-gh { background: #0f172a; color: #fff; padding: 11px 14px; font-size: 13px; }
+    .btn-reset { background: #e2e8f0; color: #334155; padding: 9px 12px; font-size: 12px; }
+    .serial { background: #0f172a; color: #38bdf8; font-family: 'Courier New', monospace; font-size: 12.5px; padding: 14px; border-radius: 12px; height: 225px; overflow-y: auto; line-height: 1.55; }
     .progress-wrap { width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 10px 0; }
-    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0ea5e9, #10b981); transition: width 0.15s; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0ea5e9, #10b981); transition: width 0.2s; }
+    .input-row { display: grid; grid-template-columns: 1fr 110px; gap: 8px; margin-bottom: 10px; }
+    input[type="text"] { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px; font-family: ui-monospace, monospace; }
+    .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0; }
+    .step-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 6px; text-align: center; font-size: 11px; font-weight: 700; color: #64748b; transition: all 0.2s; }
+    .step-pill.active { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+    .step-pill.done { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+    .manifest-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; font-family: ui-monospace, monospace; font-size: 11.5px; color: #334155; white-space: pre-wrap; max-height: 125px; overflow-y: auto; margin-bottom: 10px; }
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; }
+      .pipeline { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="card header">
       <div>
-        <h1 style="margin:0; font-size:22px;">⚡ Live Circuit &amp; OTA Test Bench — Smart Parking ESP32</h1>
-        <p style="margin:4px 0 0; font-size:13px; opacity:0.92;">Simulasi Interaktif Skema Pinout KiCad/Wokwi + Pengujian Firmware Over-The-Air (v1.0 → v2.0)</p>
+        <h1 style="margin:0; font-size:21px;">⚡ Live Circuit &amp; GitHub OTA Simulator — Smart Parking ESP32</h1>
+        <p style="margin:4px 0 0; font-size:13px; opacity:0.92;">Simulasi Pull-Based OTA: GitHub Push → GitHub Actions (.bin) → GitHub Releases &amp; version.json → ESP32 HTTPS Update</p>
       </div>
-      <div id="fwBadge" class="badge">Firmware: v1.0 (Dasar)</div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div id="fwBadge" class="badge">Firmware: v1.0.0 (Dasar)</div>
+        <button class="btn-reset" onclick="resetToV1()">↺ Reset v1.0.0</button>
+      </div>
     </div>
 
     <!-- Left: Interactive Hardware Circuit -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="margin:0; font-size:16px;">🔌 Simulasi Perangkat Keras (ESP32 Pinout Sesuai KiCad)</h2>
+        <h2 style="margin:0; font-size:16px;">🔌 Simulasi Perangkat Keras (Pinout ESP32 KiCad)</h2>
         <span id="buzzerStatus" style="font-size:12px; font-weight:700; color:#64748b;">🔇 Buzzer: OFF</span>
       </div>
 
       <div class="board-grid">
-        <!-- Entry Gate -->
         <div class="servo-box">
           <div style="font-size:12px; font-weight:700; color:#0369a1;">ENTRY GATE (GPIO 32)</div>
           <div id="servoEntryArm" class="servo-arm" style="transform: rotate(0deg);"></div>
@@ -71,19 +87,17 @@
           </div>
         </div>
 
-        <!-- ESP32 + LCD -->
         <div style="display:flex; flex-direction:column; gap:14px;">
           <div class="lcd">
-            <div id="lcdLine1">FW:v1.0 SmartPrk</div>
+            <div id="lcdLine1">FW:v1.0.0 Base</div>
             <div id="lcdLine2">Free Slot: 3/3</div>
           </div>
           <div class="esp-box">
             <div style="font-weight:800; font-size:15px; color:#38bdf8;">ESP32 DevKit V1</div>
-            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">Wi-Fi: Connected (192.168.1.50)<br>I2C: GPIO 21/22 • SPI: GPIO 18/19/23</div>
+            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">WiFiClientSecure + HTTPUpdate<br>I2C: GPIO 21/22 • SPI: GPIO 18/19/23</div>
           </div>
         </div>
 
-        <!-- Exit Gate -->
         <div class="servo-box">
           <div style="font-size:12px; font-weight:700; color:#b45309;">EXIT GATE (GPIO 4)</div>
           <div id="servoExitArm" class="servo-arm" style="transform: rotate(0deg); background:#0ea5e9;"></div>
@@ -102,25 +116,45 @@
       </div>
     </div>
 
-    <!-- Right: OTA Panel + Serial Monitor -->
-    <div style="display:flex; flex-direction:column; gap:20px;">
+    <!-- Right: GitHub OTA Panel + Serial Monitor -->
+    <div style="display:flex; flex-direction:column; gap:16px;">
       <div class="card">
-        <h2 style="margin:0 0 8px; font-size:16px;">📡 AsyncElegantOTA Web Update (Port 80)</h2>
-        <div style="font-size:12px; color:#475569; margin-bottom:10px;">
-          Endpoint: <code>http://192.168.1.50/update</code><br>
-          Target Binary: <code>SmartParking_v2.0_FullLock.ino.bin</code>
+        <h2 style="margin:0 0 8px; font-size:16px;">🐙 GitHub Releases &amp; Actions OTA</h2>
+        <div class="input-row">
+          <input id="repoInput" type="text" value="akmalseptain/tugaskapita" placeholder="username/nama-repo" />
+          <input id="branchInput" type="text" value="main" placeholder="branch" />
         </div>
+
+        <div class="pipeline">
+          <div id="pipe1" class="step-pill">1. git push<br>v2.0.0</div>
+          <div id="pipe2" class="step-pill">2. Actions<br>Build .bin</div>
+          <div id="pipe3" class="step-pill">3. Release &amp;<br>version.json</div>
+          <div id="pipe4" class="step-pill">4. ESP32<br>HTTPS GET</div>
+          <div id="pipe5" class="step-pill">5. Flash &amp;<br>Reboot</div>
+        </div>
+
+        <div id="manifestPreview" class="manifest-box">{
+  "version": "2.0.0",
+  "version_code": 2,
+  "bin_url": "https://github.com/OWNER/REPO/releases/download/v2.0.0/SmartParking_GitHub_OTA.ino.bin",
+  "release_notes": "Full-Slot Lock aktif otomatis saat 3/3 slot terisi"
+}</div>
+
         <div class="progress-wrap"><div id="otaProgress" class="progress-fill"></div></div>
-        <div id="otaMsg" style="font-size:12px; font-weight:600; color:#475569; margin-bottom:10px;">Status: Menunggu file .bin...</div>
-        <button id="btnFlashOta" class="btn-ota" onclick="flashOtaV2()">🚀 Upload &amp; Flash OTA Firmware v2.0</button>
+        <div id="otaMsg" style="font-size:12px; font-weight:600; color:#475569; margin-bottom:10px;">Status: Firmware lokal v1.0.0 siap cek update dari GitHub.</div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <button id="btnSimOta" class="btn-ota" onclick="simulateGitHubOta()">🚀 Simulasi Alur GitHub OTA</button>
+          <button id="btnFetchGh" class="btn-gh" onclick="fetchRealGitHubOta()">🌐 Cek Repo GitHub Asli</button>
+        </div>
       </div>
 
       <div class="card" style="flex:1;">
         <h2 style="margin:0 0 10px; font-size:16px;">💻 Serial Monitor (115200 baud)</h2>
         <div id="serialLog" class="serial">
-          [BOOT] ESP32 Smart Parking System v1.0 Ready.<br>
-          [WIFI] Connected to SSID: TP-Link_8320 | IP: 192.168.1.50<br>
-          [OTA] AsyncElegantOTA active on /update<br>
+          [BOOT] ESP32 Smart Parking System v1.0.0 Ready.<br>
+          [WIFI] Connected | WiFiClientSecure &amp; HTTPUpdate ready.<br>
+          [OTA] Target manifest: raw.githubusercontent.com/.../ota/version.json<br>
         </div>
       </div>
     </div>
@@ -129,7 +163,22 @@
   <script>
     const slots = [false, false, false];
     const slotGpios = [27, 26, 25];
-    let otaV2 = false;
+    let currentCode = 1;
+    let currentVersion = "1.0.0";
+    let otaBusy = false;
+
+    const savedRepo = localStorage.getItem("sp_gh_repo");
+    const savedBranch = localStorage.getItem("sp_gh_branch");
+    if (savedRepo) {
+      document.getElementById("repoInput").value = savedRepo;
+    } else if (window.location.hostname.endsWith(".github.io")) {
+      const owner = window.location.hostname.replace(".github.io", "");
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
+      if (owner && pathParts.length > 0) {
+        document.getElementById("repoInput").value = `${owner}/${pathParts[0]}`;
+      }
+    }
+    if (savedBranch) document.getElementById("branchInput").value = savedBranch;
 
     function log(msg) {
       const el = document.getElementById("serialLog");
@@ -137,23 +186,32 @@
       el.scrollTop = el.scrollHeight;
     }
 
+    function setPipe(activeIdx, doneUpTo) {
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById("pipe" + i);
+        el.className = "step-pill";
+        if (i <= doneUpTo) el.classList.add("done");
+        else if (i === activeIdx) el.classList.add("active");
+      }
+    }
+
     function updateLcdDefault() {
       const free = slots.filter(s => !s).length;
-      document.getElementById("lcdLine1").textContent = otaV2 ? "FW:v2.0 [OTA OK]" : "FW:v1.0 SmartPrk";
+      document.getElementById("lcdLine1").textContent = currentCode >= 2 ? `FW:v${currentVersion} LOCK` : `FW:v${currentVersion} Base`;
       document.getElementById("lcdLine2").textContent = `Free Slot: ${free}/3`;
     }
 
     function toggleSlot(i) {
       slots[i] = !slots[i];
-      const btn = document.getElementById(`btnSlot${i+1}`);
+      const btn = document.getElementById(`btnSlot${i + 1}`);
       if (slots[i]) {
         btn.classList.add("full");
-        btn.textContent = `Slot ${i+1} (GPIO ${slotGpios[i]}): TERISI`;
+        btn.textContent = `Slot ${i + 1} (GPIO ${slotGpios[i]}): TERISI`;
       } else {
         btn.classList.remove("full");
-        btn.textContent = `Slot ${i+1} (GPIO ${slotGpios[i]}): KOSONG`;
+        btn.textContent = `Slot ${i + 1} (GPIO ${slotGpios[i]}): KOSONG`;
       }
-      log(`[SENSOR] Slot ${i+1} -> ${slots[i] ? "TERISI" : "KOSONG"}`);
+      log(`[SENSOR] Slot ${i + 1} -> ${slots[i] ? "TERISI" : "KOSONG"}`);
       updateLcdDefault();
     }
 
@@ -181,7 +239,7 @@
         return;
       }
 
-      if (otaV2 && allFull) {
+      if (currentCode >= 2 && allFull) {
         document.getElementById("lcdLine1").textContent = "Parking Full!";
         document.getElementById("lcdLine2").textContent = "v2.0 Gate Locked";
         ledR.className = "led red-on";
@@ -230,26 +288,159 @@
       }, 1500);
     }
 
-    function flashOtaV2() {
+    function sleep(ms) {
+      return new Promise(r => setTimeout(r, ms));
+    }
+
+    function resetToV1() {
+      if (otaBusy) return;
+      currentCode = 1;
+      currentVersion = "1.0.0";
+      document.getElementById("otaProgress").style.width = "0%";
+      document.getElementById("otaMsg").textContent = "Status: Firmware direset ke v1.0.0 (Dasar).";
+      document.getElementById("otaMsg").style.color = "#475569";
+      document.getElementById("fwBadge").textContent = "Firmware: v1.0.0 (Dasar)";
+      setPipe(0, 0);
+      updateLcdDefault();
+      log("[SYSTEM] Reset simulasi ke Firmware v1.0.0.");
+    }
+
+    async function runFlashAnimation(manifest) {
       const bar = document.getElementById("otaProgress");
       const msg = document.getElementById("otaMsg");
       const badge = document.getElementById("fwBadge");
-      let p = 0;
-      msg.textContent = "Status: Mengunggah .bin via Wi-Fi...";
-      log("[OTA] Menerima file SmartParking_v2.0_FullLock.ino.bin...");
-      const t = setInterval(() => {
-        p += 10;
-        bar.style.width = p + "%";
-        if (p >= 100) {
-          clearInterval(t);
-          otaV2 = true;
-          msg.textContent = "✅ OTA Sukses! ESP32 auto-reboot ke v2.0.";
-          msg.style.color = "#10b981";
-          badge.textContent = "Firmware: v2.0 (Full-Slot Lock)";
-          log("[OTA] Flash selesai (100%). Rebooting ESP32 -> Firmware v2.0 aktif!");
+
+      setPipe(5, 4);
+      document.getElementById("lcdLine1").textContent = `OTA v${manifest.version}`;
+      document.getElementById("lcdLine2").textContent = "Downloading .bin";
+      msg.textContent = `Status: ESP32 mengunduh ${manifest.bin_url.split('/').pop()}...`;
+      msg.style.color = "#0369a1";
+      log(`[HTTPUpdate] Mengunduh binary: ${manifest.bin_url}`);
+
+      for (let p = 15; p <= 100; p += 15) {
+        bar.style.width = Math.min(p, 100) + "%";
+        await sleep(220);
+      }
+      bar.style.width = "100%";
+
+      currentCode = Number(manifest.version_code) || 2;
+      currentVersion = manifest.version || "2.0.0";
+      setPipe(0, 5);
+      msg.textContent = `✅ OTA Sukses! ESP32 reboot ke v${currentVersion} (${manifest.release_notes || "Updated"}).`;
+      msg.style.color = "#15803d";
+      badge.textContent = `Firmware: v${currentVersion} (Full-Slot Lock)`;
+      log(`[OTA] Flash sukses (100%)! Rebooting ESP32 -> v${currentVersion} aktif.`);
+      updateLcdDefault();
+    }
+
+    async function simulateGitHubOta() {
+      if (otaBusy) return;
+      otaBusy = true;
+      const repo = document.getElementById("repoInput").value.trim() || "OWNER/REPO";
+      const branch = document.getElementById("branchInput").value.trim() || "main";
+      localStorage.setItem("sp_gh_repo", repo);
+      localStorage.setItem("sp_gh_branch", branch);
+
+      const bar = document.getElementById("otaProgress");
+      const msg = document.getElementById("otaMsg");
+      bar.style.width = "0%";
+
+      try {
+        setPipe(1, 0);
+        msg.textContent = "Status: 1/5 Developer menjalankan git push tag v2.0.0 ke GitHub...";
+        log(`[GIT] git tag v2.0.0 && git push origin v2.0.0 -> github.com/${repo}`);
+        await sleep(700);
+
+        setPipe(2, 1);
+        msg.textContent = "Status: 2/5 GitHub Actions (arduino-cli) compile SmartParking_GitHub_OTA.ino -> .bin...";
+        log("[GH-ACTIONS] Compiling esp32:esp32:esp32 -> SmartParking_GitHub_OTA.ino.bin");
+        await sleep(900);
+
+        setPipe(3, 2);
+        const simulatedManifest = {
+          project: "SmartParking-ESP32-OTA",
+          version: "2.0.0",
+          version_code: 2,
+          tag: "v2.0.0",
+          bin_url: `https://github.com/${repo}/releases/download/v2.0.0/SmartParking_GitHub_OTA.ino.bin`,
+          release_notes: "Full-Slot Lock aktif otomatis saat 3/3 slot terisi"
+        };
+        document.getElementById("manifestPreview").textContent = JSON.stringify(simulatedManifest, null, 2);
+        msg.textContent = "Status: 3/5 GitHub Release v2.0.0 & ota/version.json dipublikasikan.";
+        log(`[GH-RELEASE] Published ${simulatedManifest.bin_url}`);
+        await sleep(750);
+
+        setPipe(4, 3);
+        document.getElementById("lcdLine1").textContent = "GitHub OTA Check";
+        document.getElementById("lcdLine2").textContent = "GET version.json";
+        msg.textContent = `Status: 4/5 ESP32 HTTPS GET raw.githubusercontent.com/${repo}/${branch}/ota/version.json...`;
+        log(`[ESP32] Lokal: v${currentVersion} (code ${currentCode}) | GitHub: v${simulatedManifest.version} (code ${simulatedManifest.version_code})`);
+        await sleep(750);
+
+        await runFlashAnimation(simulatedManifest);
+      } finally {
+        otaBusy = false;
+      }
+    }
+
+    async function fetchRealGitHubOta() {
+      if (otaBusy) return;
+      const repo = document.getElementById("repoInput").value.trim();
+      const branch = document.getElementById("branchInput").value.trim() || "main";
+      if (!repo || repo === "OWNER/REPO" || !repo.includes("/")) {
+        alert("Masukkan nama repositori GitHub asli (contoh: akmal/smart-parking-ota) terlebih dahulu, atau klik 'Simulasi Alur GitHub OTA' untuk demo offline.");
+        return;
+      }
+
+      localStorage.setItem("sp_gh_repo", repo);
+      localStorage.setItem("sp_gh_branch", branch);
+      otaBusy = true;
+
+      const msg = document.getElementById("otaMsg");
+      const rawUrl = `https://raw.githubusercontent.com/${repo}/${branch}/ota/version.json?t=${Date.now()}`;
+      const relUrl = `https://api.github.com/repos/${repo}/releases/latest`;
+
+      try {
+        setPipe(4, 3);
+        document.getElementById("lcdLine1").textContent = "GitHub OTA Check";
+        document.getElementById("lcdLine2").textContent = "Fetching JSON...";
+        msg.textContent = `Status: Mengambil ${rawUrl}...`;
+        msg.style.color = "#0369a1";
+        log(`[HTTPS] GET ${rawUrl}`);
+
+        const res = await fetch(rawUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status} saat mengambil ota/version.json`);
+        const manifest = await res.json();
+
+        // Cek juga info release terbaru dari GitHub Releases API (opsional)
+        try {
+          const relRes = await fetch(relUrl);
+          if (relRes.ok) {
+            const relData = await relRes.json();
+            log(`[GH-API] Release ditemukan: ${relData.tag_name} (${(relData.assets || []).length} asset)`);
+          }
+        } catch (_) {}
+
+        document.getElementById("manifestPreview").textContent = JSON.stringify(manifest, null, 2);
+        log(`[OTA] Lokal: v${currentVersion} (code ${currentCode}) | GitHub: v${manifest.version} (code ${manifest.version_code})`);
+
+        if (Number(manifest.version_code) > currentCode) {
+          await runFlashAnimation(manifest);
+        } else {
+          setPipe(0, 5);
+          msg.textContent = `ℹ️ Firmware sudah versi terbaru (v${currentVersion}).`;
+          msg.style.color = "#0369a1";
           updateLcdDefault();
         }
-      }, 120);
+      } catch (err) {
+        setPipe(0, 0);
+        msg.textContent = `❌ Gagal cek GitHub: ${err.message}`;
+        msg.style.color = "#dc2626";
+        log(`[ERROR] ${err.message}. Pastikan repo publik & ota/version.json sudah di-push.`);
+        updateLcdDefault();
+      } finally {
+        otaBusy = false;
+      }
     }
   </script>
 </body>

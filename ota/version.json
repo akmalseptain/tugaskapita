@@ -1,0 +1,12 @@
+{
+  "project": "SmartParking-ESP32-OTA",
+  "version": "2.0.0",
+  "version_code": 2,
+  "tag": "v2.0.0",
+  "bin_url": "https://github.com/akmalseptain/tugaskapita/releases/download/v2.0.0/SmartParking_GitHub_OTA.ino.bin",
+  "release_notes": "Menambahkan fitur Full-Slot Lock otomatis saat 3/3 slot parkir penuh",
+  "features": {
+    "full_slot_lock": true
+  },
+  "updated_at": "2026-12-15T00:00:00Z"
+}
