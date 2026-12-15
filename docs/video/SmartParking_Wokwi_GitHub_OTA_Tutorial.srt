@@ -1,0 +1,29 @@
+1
+00:00:00,000 --> 00:00:05,000
+[LANGKAH 1] Repositori GitHub (akmalseptain/tugaskapita) & Manifest OTA
+File ota/version.json online berisi versi target v2.0.0 (version_code: 2) dan fitur full_slot_lock: true.
+
+2
+00:00:05,000 --> 00:00:10,000
+[LANGKAH 2] Kondisi Awal di Wokwi — Firmware v1.0.0 Base
+ESP32 terhubung Wi-Fi Wokwi-GUEST (10.10.0.2). LCD tampil FW:v1.0.0 Base dan Free Slot: 3/3.
+
+3
+00:00:10,000 --> 00:00:17,000
+[LANGKAH 3] Uji Sebelum Update (v1.0.0, Slot Penuh 0/3)
+Tap RFID Valid ditekan saat 3/3 slot terisi: di v1.0.0 palang masih terbuka (Access Granted, LED Hijau ON, Servo 90°).
+
+4
+00:00:17,000 --> 00:00:25,500
+[LANGKAH 4A] Proses OTA Wajib via GitHub — HTTPS GET Manifest
+Perintah CHECK_OTA mengirim HTTPS GET ke raw.githubusercontent.com/akmalseptain/tugaskapita/main/ota/version.json.
+
+5
+00:00:25,500 --> 00:00:31,000
+[LANGKAH 4B] Respon HTTP 200 OK & Flashing Firmware v2.0.0
+Payload JSON diterima dari GitHub, progress update 20%–100%, lalu ESP32 aktif menjalankan FW:v2.0.0 [OTA].
+
+6
+00:00:31,000 --> 00:00:40,160
+[LANGKAH 5] Uji Sesudah Update (v2.0.0, Full-Slot Lock Aktif)
+Saat Free Slot: 0/3 dan Tap RFID Valid ditekan, LCD tampil 'Parking Full! / v2.0 Gate Locked', LED Merah ON, Servo terkunci 0°.

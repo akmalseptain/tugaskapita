@@ -60,19 +60,30 @@ Agar pembagian simulasi jelas saat presentasi ke dosen:
 
 ## 4. Cara Demo Simulasi OTA via GitHub ke Dosen
 
-### A. Demo di Wokwi (`simulation/wokwi/`)
+### A. Demo di Wokwi (`simulation/wokwi/`) — Langkah Lengkap dari Awal s/d Update
 1. Buka proyek Wokwi dari [`simulation/wokwi/`](../simulation/wokwi/) (`diagram.json`, `sketch.ino`, `libraries.txt`) lalu tekan **Start Simulation**.
-2. ESP32 terhubung ke `Wokwi-GUEST` dalam kondisi awal **Firmware `v1.0.0`** (ketika 3 slot terisi semua, RFID valid masih bisa membuka palang).
-3. Di **Serial Monitor**, ketik:
-   ```text
-   SET_REPO username/nama-repo-anda
-   CHECK_OTA
-   ```
-   *(Atau langsung tekan tombol biru **Check GitHub OTA** pada papan simulasi.)*
-4. Jika belum sempat *push* ke GitHub, tombol biru / `CHECK_OTA` otomatis menjalankan **mode demo manifest GitHub**, sedangkan jika sudah ada repo GitHub publik, ESP32 benar-benar melakukan **HTTPS GET** ke `raw.githubusercontent.com/.../ota/version.json`!
-5. Setelah update ke **`v2.0.0`** selesai, isi penuh ketiga slot parkir (`Slot 1`, `Slot 2`, `Slot 3`) lalu tekan **Tap RFID Valid** — LCD akan menampilkan `Parking Full! / v2.0 Gate Locked`.
+2. ESP32 terhubung ke `Wokwi-GUEST` (`IP: 10.10.0.2`) dalam kondisi awal **Firmware `v1.0.0 Base`** (`Free Slot: 3/3`).
+3. **Uji sebelum update (`v1.0.0`):** isi ketiga slot parkir (`Slot 1`, `Slot 2`, `Slot 3` → `Free Slot: 0/3`) lalu tekan **Tap RFID Valid**. Pada `v1.0.0`, palang **masih terbuka** (`Access Granted / Entry Gate Open`, LED hijau menyala, Servo `90°`).
+4. **Proses update OTA via GitHub:** tekan tombol biru **Check GitHub OTA** (`GPIO 16`) atau ketik `CHECK_OTA` di Serial Monitor. ESP32 melakukan `HTTPS GET` ke `https://raw.githubusercontent.com/akmalseptain/tugaskapita/main/ota/version.json`, menerima respon `HTTP 200 OK`, menampilkan payload JSON & progress `20%`–`100%`, lalu beralih ke **`FW:v2.0.0 [OTA]`**.
+5. **Uji sesudah update (`v2.0.0`):** saat `Free Slot: 0/3`, tekan kembali **Tap RFID Valid** — palang kini **terkunci otomatis** (`Parking Full! / v2.0 Gate Locked`, LED merah menyala, Servo tetap `0°`).
+
+---
+
+## 5. Dokumentasi Video Rekaman Layar & Screenshot Live Wokwi
+
+* **Video Rekaman Layar Lengkap (dengan penjelasan tiap langkah):** [`docs/video/SmartParking_Wokwi_GitHub_OTA_Tutorial.mp4`](video/SmartParking_Wokwi_GitHub_OTA_Tutorial.mp4) *(subtitle: [`SmartParking_Wokwi_GitHub_OTA_Tutorial.srt`](video/SmartParking_Wokwi_GitHub_OTA_Tutorial.srt))*
+
+| Tahap | Keterangan & Tampilan LCD / Serial | Bukti Gambar |
+| :---: | :--- | :---: |
+| **1** | Repositori `akmalseptain/tugaskapita` & manifest `ota/version.json` (`v2.0.0`, `full_slot_lock: true`) | ![Manifest GitHub](images/ota_github_repo_manifest.png) |
+| **2** | Kondisi awal di Wokwi: `FW:v1.0.0 Base`, `Free Slot: 3/3`, terhubung Wi-Fi `Wokwi-GUEST` (`10.10.0.2`) | ![Awal v1.0.0](images/wokwi_ota_1_v1_awal.png) |
+| **3** | Uji sebelum update (`v1.0.0`, 3/3 slot terisi): `Tap RFID Valid` masih membuka palang (`Access Granted / Entry Gate Open`, Servo `90°`) | ![Sebelum OTA v1.0.0](images/wokwi_ota_2_v1_full_open.png) |
+| **4A** | Perintah `CHECK_OTA`: `HTTPS GET` ke `raw.githubusercontent.com/akmalseptain/tugaskapita/main/ota/version.json` | ![Cek GitHub OTA](images/wokwi_ota_3_process_github.png) |
+| **4B** | Proses update firmware: LCD `OTA Updating... / Flashing v2.0.0`, progress `20%–100%` | ![Flashing v2.0.0](images/wokwi_ota_3c_flashing.png) |
+| **4C** | Log lengkap Serial Monitor setelah OTA aktif (`[OTA] Aktif v2.0.0 (code 2, full_slot_lock=true)`) | ![Serial Monitor OTA](images/wokwi_ota_3b_serial_github.png) |
+| **5** | Uji sesudah update (`v2.0.0`, 3/3 slot terisi): `Tap RFID Valid` ditolak otomatis (`Parking Full! / v2.0 Gate Locked`, LED Merah ON) | ![Sesudah OTA v2.0.0](images/wokwi_ota_4_v2_locked.png) |
 
 ### B. Demo di Live Web Simulator (`simulation/live_simulator/index.html`)
 1. Buka [`simulation/live_simulator/index.html`](../simulation/live_simulator/index.html) di browser.
-2. Masukkan `username/nama-repo-anda` di kolom repo GitHub.
+2. Masukkan `akmalseptain/tugaskapita` di kolom repo GitHub.
 3. Klik **Simulasi Alur GitHub OTA** (untuk animasi 5 tahap lengkap dari `git push` sampai reboot) atau **Cek Repo GitHub Asli** (untuk mengambil `ota/version.json` & data *Release* langsung dari GitHub).
