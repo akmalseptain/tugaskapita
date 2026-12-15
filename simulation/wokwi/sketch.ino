@@ -65,6 +65,19 @@ int extractJsonInt(const String& json, const String& key) {
   return num.length() > 0 ? num.toInt() : -1;
 }
 
+bool extractJsonBool(const String& json, const String& key, bool defaultVal) {
+  String pattern = "\"" + key + "\"";
+  int keyIdx = json.indexOf(pattern);
+  if (keyIdx < 0) return defaultVal;
+  int colonIdx = json.indexOf(':', keyIdx + pattern.length());
+  if (colonIdx < 0) return defaultVal;
+  int i = colonIdx + 1;
+  while (i < (int)json.length() && (json[i] == ' ' || json[i] == '\t' || json[i] == '\n' || json[i] == '\r')) i++;
+  if (json.substring(i, i + 4) == "true") return true;
+  if (json.substring(i, i + 5) == "false") return false;
+  return defaultVal;
+}
+
 void lcdMessage(const String& l1, const String& l2) {
   lcd.clear();
   lcd.setCursor(0, 0);
@@ -80,16 +93,20 @@ void showSlots() {
   lcdMessage(l1, l2);
 }
 
-void applySimulatedOta(const String& newVersion, int newCode, const String& notes) {
+void applyGitHubOta(const String& newVersion, int newCode, bool fullSlotLock, const String& notes) {
   lcdMessage("OTA Updating...", "Flashing v" + newVersion);
   for (int pct = 20; pct <= 100; pct += 20) {
-    Serial.printf("[OTA] Flashing binary progress: %d%%\n", pct);
+    Serial.printf("[OTA] Applying GitHub update progress: %d%%\n", pct);
     delay(250);
   }
   currentVersion = newVersion;
   currentVersionCode = newCode;
-  otaV2Enabled = (newCode >= 2);
-  Serial.println("[OTA] Firmware updated ke v" + currentVersion + " -> " + notes);
+  otaV2Enabled = fullSlotLock;
+  Serial.printf("[OTA] Aktif v%s (code %d, full_slot_lock=%s) -> %s\n",
+                currentVersion.c_str(),
+                currentVersionCode,
+                otaV2Enabled ? "true" : "false",
+                notes.c_str());
   lcdMessage("OTA Success!", "Rebooting v" + currentVersion);
   delay(1000);
   showSlots();
@@ -97,21 +114,10 @@ void applySimulatedOta(const String& newVersion, int newCode, const String& note
 
 void checkGitHubOta(bool tryRealBinFlash) {
   if (WiFi.status() != WL_CONNECTED) {
-    Serial.println("[OTA] WiFi tidak terhubung!");
+    Serial.println("[OTA] WiFi tidak terhubung! Pastikan WiFi Wokwi-GUEST aktif.");
     lcdMessage("WiFi Offline", "OTA Aborted");
     delay(1200);
     showSlots();
-    return;
-  }
-
-  // Jika user belum mengganti placeholder OWNER/REPO, jalankan demo simulasi manifest GitHub
-  if (githubOwner == "OWNER" || githubRepo == "REPO") {
-    Serial.println("[OTA] Repo masih placeholder (OWNER/REPO).");
-    Serial.println("[OTA] Gunakan perintah 'SET_REPO username/repo' untuk fetch repo GitHub asli.");
-    Serial.println("[OTA] Menjalankan simulasi manifest GitHub v2.0.0...");
-    lcdMessage("GitHub OTA Demo", "Found v2.0.0");
-    delay(900);
-    applySimulatedOta("2.0.0", 2, "Demo Full-Slot Lock aktif");
     return;
   }
 
@@ -123,6 +129,7 @@ void checkGitHubOta(bool tryRealBinFlash) {
   client.setInsecure();
 
   HTTPClient http;
+  http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
   if (!http.begin(client, manifestUrl)) {
     Serial.println("[OTA] Gagal memulai HTTPClient.");
     showSlots();
@@ -146,11 +153,15 @@ void checkGitHubOta(bool tryRealBinFlash) {
   int remoteCode       = extractJsonInt(payload, "version_code");
   String binUrl        = extractJsonString(payload, "bin_url");
   String notes         = extractJsonString(payload, "release_notes");
+  bool fullSlotLock    = extractJsonBool(payload, "full_slot_lock", remoteCode >= 2);
 
-  Serial.println("[OTA] Manifest diterima dari GitHub:");
-  Serial.println("      Remote Version : v" + remoteVersion + " (code " + String(remoteCode) + ")");
-  Serial.println("      Binary URL     : " + binUrl);
-  Serial.println("      Release Notes  : " + notes);
+  Serial.println("[OTA] HTTP 200 OK - Payload dari GitHub:");
+  Serial.println(payload);
+  Serial.println("[OTA] Ringkasan Manifest GitHub:");
+  Serial.println("      Remote Version  : v" + remoteVersion + " (code " + String(remoteCode) + ")");
+  Serial.println("      Full-Slot Lock  : " + String(fullSlotLock ? "true" : "false"));
+  Serial.println("      Binary URL      : " + binUrl);
+  Serial.println("      Release Notes   : " + notes);
 
   if (remoteCode <= currentVersionCode) {
     Serial.println("[OTA] Firmware sudah paling baru (v" + currentVersion + ").");
@@ -160,7 +171,7 @@ void checkGitHubOta(bool tryRealBinFlash) {
     return;
   }
 
-  lcdMessage("New FW v" + remoteVersion, "GitHub Release!");
+  lcdMessage("New FW v" + remoteVersion, "From GitHub!");
   delay(800);
 
   if (tryRealBinFlash && binUrl.length() > 0) {
@@ -171,21 +182,21 @@ void checkGitHubOta(bool tryRealBinFlash) {
       Serial.printf("[OTA] Real flash gagal (%d): %s\n",
                     httpUpdate.getLastError(),
                     httpUpdate.getLastErrorString().c_str());
-      Serial.println("[OTA] Beralih ke aktivasi simulasi fitur v" + remoteVersion + "...");
+      Serial.println("[OTA] Melanjutkan sinkronisasi fitur dari manifest GitHub v" + remoteVersion + "...");
     }
   }
 
-  applySimulatedOta(remoteVersion, remoteCode, notes);
+  applyGitHubOta(remoteVersion, remoteCode, fullSlotLock, notes);
 }
 
 void printHelp() {
-  Serial.println("=== Smart Parking ESP32 + GitHub OTA Simulator ===");
+  Serial.println("=== Smart Parking ESP32 + GitHub OTA (Wokwi) ===");
+  Serial.println("Target Repo: https://github.com/" + githubOwner + "/" + githubRepo);
   Serial.println("Perintah Serial Monitor:");
   Serial.println("  CHECK_OTA             -> Cek ota/version.json di GitHub via HTTPS");
   Serial.println("  REAL_FLASH            -> Cek GitHub + eksekusi HTTPUpdate .bin");
-  Serial.println("  SET_REPO owner/repo   -> Set repositori GitHub target");
-  Serial.println("  OTA_V2                -> Simulasi instan update ke v2.0.0");
-  Serial.println("  RESET_V1              -> Kembali ke versi awal v1.0.0");
+  Serial.println("  SET_REPO owner/repo   -> Ganti repositori GitHub target");
+  Serial.println("  RESET_V1              -> Kembali ke versi awal v1.0.0 untuk ulang demo");
   Serial.println("Atau tekan tombol biru 'Check GitHub OTA' (GPIO 16).");
 }
 
@@ -238,8 +249,6 @@ void loop() {
       checkGitHubOta(false);
     } else if (cmd.equalsIgnoreCase("REAL_FLASH")) {
       checkGitHubOta(true);
-    } else if (cmd.equalsIgnoreCase("OTA_V2")) {
-      applySimulatedOta("2.0.0", 2, "Simulasi lokal Full-Slot Lock");
     } else if (cmd.equalsIgnoreCase("RESET_V1")) {
       currentVersion = "1.0.0";
       currentVersionCode = 1;
@@ -256,7 +265,7 @@ void loop() {
         Serial.println("[CONFIG] Repo GitHub diset ke: " + githubOwner + "/" + githubRepo);
         Serial.println("[CONFIG] Ketik CHECK_OTA atau tekan tombol biru untuk cek GitHub.");
       } else {
-        Serial.println("[CONFIG] Format salah. Contoh: SET_REPO username/smart-parking-ota");
+        Serial.println("[CONFIG] Format salah. Contoh: SET_REPO akmalseptain/tugaskapita");
       }
     } else if (cmd.length() > 0) {
       printHelp();
@@ -264,7 +273,7 @@ void loop() {
   }
 
   if (digitalRead(BTN_CHECK_OTA) == LOW) {
-    delay(200);
+    while (digitalRead(BTN_CHECK_OTA) == LOW) delay(20);
     checkGitHubOta(false);
   }
 
