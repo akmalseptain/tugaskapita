@@ -218,10 +218,11 @@ void checkGitHubOTA() {
   Serial.printf("[OTA] Lokal: v%s (code %d) | GitHub: v%s (code %d)\n",
                 CURRENT_FW_VERSION, CURRENT_FW_CODE, remoteVersion.c_str(), remoteCode);
 
-  if (remoteCode > CURRENT_FW_CODE && binUrl.length() > 0) {
-    Serial.println("[OTA] Update baru ditemukan! Catatan: " + notes);
+  if (remoteCode > 0 && remoteCode != CURRENT_FW_CODE && binUrl.length() > 0) {
+    bool isRollback = (remoteCode < CURRENT_FW_CODE);
+    Serial.println(String(isRollback ? "[OTA] Rollback terdeteksi! Catatan: " : "[OTA] Update baru ditemukan! Catatan: ") + notes);
     Serial.println("[OTA] Mengunduh binary dari: " + binUrl);
-    lcdShowTwoLines("OTA v" + remoteVersion, "Downloading .bin");
+    lcdShowTwoLines((isRollback ? "Rollback v" : "OTA v") + remoteVersion, "Downloading .bin");
 
     // GitHub Releases mengembalikan HTTP 302 redirect ke CDN GitHub
     httpUpdate.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);

@@ -163,15 +163,25 @@ void checkGitHubOta(bool tryRealBinFlash) {
   Serial.println("      Binary URL      : " + binUrl);
   Serial.println("      Release Notes   : " + notes);
 
-  if (remoteCode <= currentVersionCode) {
-    Serial.println("[OTA] Firmware sudah paling baru (v" + currentVersion + ").");
+  if (remoteCode <= 0) {
+    Serial.println("[OTA] version_code pada manifest GitHub tidak valid.");
+    lcdMessage("Manifest Error", "Invalid version");
+    delay(1200);
+    showSlots();
+    return;
+  }
+
+  if (remoteCode == currentVersionCode) {
+    Serial.println("[OTA] Firmware sudah sesuai dengan GitHub (v" + currentVersion + ").");
     lcdMessage("Up To Date!", "FW v" + currentVersion);
     delay(1200);
     showSlots();
     return;
   }
 
-  lcdMessage("New FW v" + remoteVersion, "From GitHub!");
+  bool isRollback = (remoteCode < currentVersionCode);
+  Serial.println(isRollback ? "[OTA] Rollback terdeteksi dari GitHub!" : "[OTA] Update baru ditemukan dari GitHub!");
+  lcdMessage((isRollback ? "Rollback v" : "New FW v") + remoteVersion, "From GitHub!");
   delay(800);
 
   if (tryRealBinFlash && binUrl.length() > 0) {
